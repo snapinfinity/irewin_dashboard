@@ -23,7 +23,15 @@ function makeConverter<T extends { id: string }>(): FirestoreDataConverter<T> {
 }
 
 export const jobConverter = makeConverter<Job>();
-export const categoryConverter = makeConverter<Category>();
+const baseCategoryConverter = makeConverter<Category>();
+/** Categories saved before the Premium switch existed have no `premium` field: they were all Premium. */
+export const categoryConverter: FirestoreDataConverter<Category> = {
+  toFirestore: baseCategoryConverter.toFirestore,
+  fromFirestore(snapshot, options) {
+    const c = baseCategoryConverter.fromFirestore(snapshot, options);
+    return { ...c, premium: c.premium !== false };
+  },
+};
 export const companyConverter = makeConverter<Company>();
 export const reviewConverter = makeConverter<Review>();
 

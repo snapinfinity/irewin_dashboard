@@ -12,6 +12,12 @@ export interface Category {
   name: string;
   slug: string;
   enabled: boolean;
+  /**
+   * true = jobs in this category are Premium only (visitors see a few free previews);
+   * false = every job in it is free for everyone, including the apply link.
+   * Older docs have no field — treat missing as true (they were all Premium).
+   */
+  premium: boolean;
   subcategories: Subcategory[];
   createdAt: Timestamp;
   /** uid of the admin/employee who created it — lets an Employee edit only their own. */

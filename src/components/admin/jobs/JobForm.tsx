@@ -39,6 +39,13 @@ import {
   WORK_MODE_LABELS,
   WORK_MODE_VALUES,
 } from "@/lib/constants";
+import {
+  CURRENCY_CODES,
+  currencySchema,
+  httpUrl,
+  optionalAmount,
+  requiredText,
+} from "@/lib/validation";
 import { listCategories } from "@/lib/queries/categories";
 import { listCompanies } from "@/lib/queries/companies";
 import { createJob, updateJob } from "@/lib/queries/jobs";
@@ -48,21 +55,25 @@ import type { Company } from "@/types/company";
 import type { Job } from "@/types/job";
 
 const schema = z.object({
-  title: z.string().min(1, "Job title is required"),
+  title: requiredText("Job title is required"),
   companyId: z.string().min(1, "Select a company"),
   category: z.string().min(1, "Select a category"),
   subcategory: z.string().optional(),
-  location: z.string().min(1, "Location is required"),
+  location: requiredText("Location is required"),
   workMode: z.enum(WORK_MODE_VALUES as [string, ...string[]]),
   employmentType: z.enum(EMPLOYMENT_TYPE_VALUES as [string, ...string[]]),
   experienceLevel: z.enum(EXPERIENCE_LEVEL_VALUES as [string, ...string[]]),
-  salaryMin: z.string().optional(),
-  salaryMax: z.string().optional(),
-  currency: z.string().min(1),
-  description: z.string().min(1, "Description is required"),
-  applicationUrl: z.string().url("Enter a valid URL"),
+  salaryMin: optionalAmount,
+  salaryMax: optionalAmount,
+  currency: currencySchema,
+  description: requiredText("Description is required", 20000),
+  applicationUrl: httpUrl("Enter a valid URL starting with http:// or https://"),
   applicationDeadline: z.string().optional(),
   status: z.enum(JOB_STATUS_VALUES as [string, ...string[]]),
+}).superRefine((v, ctx) => {
+  if (v.salaryMin && v.salaryMax && Number(v.salaryMin) > Number(v.salaryMax)) {
+    ctx.addIssue({ code: "custom", path: ["salaryMax"], message: "Max must be at least the min" });
+  }
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -96,7 +107,11 @@ export function JobForm({ job }: { job: Job | null }) {
       experienceLevel: job?.experienceLevel ?? "mid",
       salaryMin: job?.salaryMin != null ? String(job.salaryMin) : "",
       salaryMax: job?.salaryMax != null ? String(job.salaryMax) : "",
-      currency: job?.currency ?? DEFAULT_CURRENCY,
+      currency:
+        ({ "€": "EUR", $: "USD", "£": "GBP", "₹": "INR" } as Record<string, string>)[
+          job?.currency?.trim() ?? ""
+        ] ??
+        (job?.currency?.trim().toUpperCase() || DEFAULT_CURRENCY),
       description: job?.description ?? "",
       applicationUrl: job?.applicationUrl ?? "",
       applicationDeadline: job?.applicationDeadline
@@ -418,8 +433,9 @@ export function JobForm({ job }: { job: Job | null }) {
                 <FormItem>
                   <FormLabel>Salary min</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="60000" {...field} />
+                    <Input type="number" min={0} placeholder="60000" {...field} />
                   </FormControl>
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -430,8 +446,9 @@ export function JobForm({ job }: { job: Job | null }) {
                 <FormItem>
                   <FormLabel>Salary max</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="90000" {...field} />
+                    <Input type="number" min={0} placeholder="90000" {...field} />
                   </FormControl>
+                  <FormMessage />
                 </FormItem>
               )}
             />
@@ -441,9 +458,27 @@ export function JobForm({ job }: { job: Job | null }) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Currency</FormLabel>
-                  <FormControl>
-                    <Input placeholder={DEFAULT_CURRENCY} {...field} />
-                  </FormControl>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={DEFAULT_CURRENCY} />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {/* Keep a legacy/invalid stored value visible so it can be corrected */}
+                      {!(CURRENCY_CODES as readonly string[]).includes(field.value) && field.value ? (
+                        <SelectItem value={field.value} disabled>
+                          {field.value} (invalid)
+                        </SelectItem>
+                      ) : null}
+                      {CURRENCY_CODES.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
                 </FormItem>
               )}
             />

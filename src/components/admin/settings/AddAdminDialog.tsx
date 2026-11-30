@@ -27,8 +27,8 @@ import {
 import { auth } from "@/lib/firebase/client";
 
 const schema = z.object({
-  name: z.string().optional(),
-  email: z.string().min(1, "Email is required").email("Enter a valid email"),
+  name: z.string().trim().max(100, "Name is too long").optional(),
+  email: z.string().trim().min(1, "Email is required").email("Enter a valid email"),
   password: z.union([z.literal(""), z.string().min(6, "Password must be at least 6 characters")]),
   role: z.enum(["admin", "employee"]),
 });

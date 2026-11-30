@@ -22,11 +22,13 @@ import { SubcategoryEditor } from "@/components/admin/categories/SubcategoryEdit
 import { createCategory, updateCategory } from "@/lib/queries/categories";
 import { slugify } from "@/lib/utils/slugify";
 import { useAuth } from "@/lib/auth/useAuth";
+import { requiredText } from "@/lib/validation";
 import type { Category, Subcategory } from "@/types/category";
 
 const schema = z.object({
-  name: z.string().min(1, "Category name is required"),
+  name: requiredText("Category name is required", 100),
   enabled: z.boolean(),
+  premium: z.boolean(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -51,6 +53,7 @@ export function CategoryForm({
     defaultValues: {
       name: category?.name ?? "",
       enabled: category?.enabled ?? true,
+      premium: category?.premium ?? true,
     },
   });
 
@@ -62,6 +65,7 @@ export function CategoryForm({
         await updateCategory(category.slug, {
           name: values.name,
           enabled: values.enabled,
+          premium: values.premium,
           subcategories: cleanSubcategories,
         });
         toast.success("Category updated");
@@ -71,6 +75,7 @@ export function CategoryForm({
           name: values.name,
           slug: slugify(values.name),
           enabled: values.enabled,
+          premium: values.premium,
           subcategories: cleanSubcategories,
           createdBy: user.uid,
         });
@@ -125,6 +130,25 @@ export function CategoryForm({
                     <FormLabel>Enabled</FormLabel>
                     <p className="text-sm text-muted-foreground">
                       Disabled categories are hidden on the public job site.
+                    </p>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="premium"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center justify-between rounded-lg bg-muted p-3">
+                  <div>
+                    <FormLabel>Premium only</FormLabel>
+                    <p className="text-sm text-muted-foreground">
+                      {field.value
+                        ? "On: only Premium members see every job in this category and can apply (others get 3 free previews)."
+                        : "Off: every job in this category is free for everyone, including the apply link."}
                     </p>
                   </div>
                   <FormControl>

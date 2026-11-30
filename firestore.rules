@@ -141,6 +141,21 @@ service cloud.firestore {
         request.resource.data.createdAt == resource.data.createdAt &&
         request.resource.data.get('membership', null) == resource.data.get('membership', null)) || isAdminOrAbove();
       allow delete: if isAdminOrAbove();
+
+      // Jobs this user has applied to (id = jobId), so the public site can mark
+      // them "Applied". Written by the site when they open a job's application
+      // page; they can remove a mark they set by mistake. Nobody else can
+      // read or write them (staff may read).
+      match /applications/{jobId} {
+        allow get, list: if isSelf() || isStaff();
+        allow create: if isSelf() &&
+          request.resource.data.keys().hasOnly(['jobId', 'appliedAt']) &&
+          request.resource.data.jobId == jobId &&
+          jobId.size() <= 128 &&
+          request.resource.data.appliedAt == request.time;
+        allow update: if false;
+        allow delete: if isSelf();
+      }
     }
 
     // --- reviews (customer reviews on the public IREWIN site) ---

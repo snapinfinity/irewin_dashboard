@@ -20,11 +20,12 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { createCompany, encodeCompanyLogo, updateCompany } from "@/lib/queries/companies";
 import { useAuth } from "@/lib/auth/useAuth";
+import { optionalHttpUrl, requiredText } from "@/lib/validation";
 import type { Company } from "@/types/company";
 
 const schema = z.object({
-  name: z.string().min(1, "Company name is required"),
-  website: z.union([z.literal(""), z.string().url("Enter a valid URL")]),
+  name: requiredText("Company name is required"),
+  website: optionalHttpUrl("Enter a valid URL starting with http:// or https://"),
 });
 
 type FormValues = z.infer<typeof schema>;

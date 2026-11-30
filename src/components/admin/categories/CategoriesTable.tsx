@@ -15,7 +15,7 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { SubcategoryBadgeList } from "@/components/admin/categories/SubcategoryBadgeList";
-import { deleteCategory, setCategoryEnabled } from "@/lib/queries/categories";
+import { deleteCategory, setCategoryEnabled, setCategoryPremium } from "@/lib/queries/categories";
 import { getCategoryJobCount } from "@/lib/queries/jobs";
 import { useAuth } from "@/lib/auth/useAuth";
 import type { Category } from "@/types/category";
@@ -61,6 +61,7 @@ export function CategoriesTable({
             <TableHead>Name</TableHead>
             <TableHead>Subcategories</TableHead>
             <TableHead>Jobs</TableHead>
+            <TableHead>Access</TableHead>
             <TableHead>Enabled</TableHead>
             <TableHead className="w-10" />
           </TableRow>
@@ -89,6 +90,26 @@ export function CategoriesTable({
                   <Badge variant="outline" className="font-normal text-muted-foreground">
                     {jobCounts[category.slug] ?? "-"} jobs
                   </Badge>
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2">
+                    <Switch
+                      checked={category.premium}
+                      disabled={!canEdit}
+                      aria-label="Premium only"
+                      onCheckedChange={async (checked) => {
+                        await setCategoryPremium(category.slug, checked);
+                        toast.success(checked ? `${category.name} is now Premium only` : `${category.name} is now free for everyone`);
+                        onChanged();
+                      }}
+                    />
+                    <Badge
+                      variant="outline"
+                      className={category.premium ? "border-amber-300 bg-amber-50 text-amber-800" : "border-emerald-300 bg-emerald-50 text-emerald-700"}
+                    >
+                      {category.premium ? "Premium" : "Free"}
+                    </Badge>
+                  </div>
                 </TableCell>
                 <TableCell>
                   <Switch

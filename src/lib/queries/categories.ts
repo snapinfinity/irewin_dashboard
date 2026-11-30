@@ -50,6 +50,10 @@ export async function updateCategory(slug: string, patch: Partial<CategoryInput>
   await updateDoc(doc(db, "categories", slug), { ...patch });
 }
 
+export async function setCategoryPremium(slug: string, premium: boolean): Promise<void> {
+  await updateDoc(doc(db, "categories", slug), { premium });
+}
+
 export async function setCategoryEnabled(slug: string, enabled: boolean): Promise<void> {
   await updateDoc(doc(db, "categories", slug), { enabled });
 }

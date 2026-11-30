@@ -10,6 +10,7 @@ import {
   Settings,
   Tag,
   Trash2,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth/useAuth";
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { href: "/admin/categories", label: "Categories", icon: Tag },
   { href: "/admin/companies", label: "Companies", icon: Building2 },
   { href: "/admin/reviews", label: "Reviews", icon: MessageSquareQuote },
+  { href: "/admin/members", label: "Members", icon: Users },
 ];
 
 const SUPPORT_ITEMS = [
