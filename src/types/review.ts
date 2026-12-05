@@ -17,6 +17,8 @@ export interface Review {
   status: ReviewStatus;
   createdAt: Timestamp;
   updatedAt: Timestamp;
+  /** Only on staff-entered testimonials: where the real customer gave it. */
+  source?: string;
   /** Set when a staff member approves/rejects it. */
   reviewedAt?: Timestamp | null;
   reviewedBy?: string | null;

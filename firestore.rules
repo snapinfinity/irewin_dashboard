@@ -181,9 +181,26 @@ service cloud.firestore {
           d.text is string && d.text.size() >= 10 && d.text.size() <= 600 &&
           d.updatedAt == request.time;
       }
+      // Testimonials a real customer gave off-site, entered by an admin. Id is
+      // "staff_<random>" so it can never collide with a customer uid.
+      function isValidStaffWrite() {
+        let d = request.resource.data;
+        return uid.matches('staff_.+') &&
+          d.keys().hasOnly(['uid', 'name', 'photoURL', 'rating', 'text', 'status', 'createdAt', 'updatedAt', 'source', 'reviewedAt', 'reviewedBy']) &&
+          d.keys().hasAll(['uid', 'name', 'photoURL', 'rating', 'text', 'status', 'createdAt', 'updatedAt', 'source']) &&
+          d.uid == uid &&
+          d.status in ['pending', 'approved'] &&
+          d.name is string && d.name.size() > 0 && d.name.size() <= 60 &&
+          (d.photoURL == null || (d.photoURL is string && d.photoURL.size() <= 500)) &&
+          d.rating is int && d.rating >= 1 && d.rating <= 5 &&
+          d.text is string && d.text.size() >= 10 && d.text.size() <= 600 &&
+          d.source is string && d.source.size() >= 3 && d.source.size() <= 200 &&
+          d.createdAt == request.time && d.updatedAt == request.time;
+      }
       allow get: if resource.data.status == 'approved' || isAuthor() || isStaff();
       allow list: if resource.data.status == 'approved' || isStaff();
-      allow create: if isAuthor() && isValidAuthorWrite() && request.resource.data.createdAt == request.time;
+      allow create: if (isAuthor() && isValidAuthorWrite() && request.resource.data.createdAt == request.time) ||
+        (isAdminOrAbove() && isValidStaffWrite());
       allow update: if (isAuthor() && isValidAuthorWrite() && request.resource.data.createdAt == resource.data.createdAt) ||
         (isStaff() &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt', 'reviewedBy']) &&

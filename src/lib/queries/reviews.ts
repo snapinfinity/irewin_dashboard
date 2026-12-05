@@ -7,6 +7,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  setDoc,
   updateDoc,
   where,
 } from "firebase/firestore";
@@ -34,6 +35,26 @@ export async function listReviews(status: ReviewStatus): Promise<Review[]> {
 /** Approve / reject (or move back to pending). Only approved reviews show on the public site. */
 export async function setReviewStatus(id: string, status: ReviewStatus, staffUid: string): Promise<void> {
   await updateDoc(doc(db, "reviews", id), { status, reviewedAt: serverTimestamp(), reviewedBy: staffUid });
+}
+
+/** Admin-entered testimonial from a real customer; `source` records where it came from. */
+export async function addStaffReview(
+  input: { name: string; rating: number; text: string; source: string; status: "pending" | "approved" },
+  staffUid: string,
+): Promise<void> {
+  const id = `staff_${crypto.randomUUID()}`;
+  await setDoc(doc(db, "reviews", id), {
+    uid: id,
+    name: input.name,
+    photoURL: null,
+    rating: input.rating,
+    text: input.text,
+    status: input.status,
+    source: input.source,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+    ...(input.status === "approved" ? { reviewedAt: serverTimestamp(), reviewedBy: staffUid } : {}),
+  });
 }
 
 /** Permanent — Admin or above only (firestore.rules). The author can write a new one afterwards. */

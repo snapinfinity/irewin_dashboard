@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, MessageSquareQuote, RotateCcw, Star, Trash2, X } from "lucide-react";
+import { Check, MessageSquareQuote, Plus, RotateCcw, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AddReviewDialog } from "@/components/admin/reviews/AddReviewDialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useAuth } from "@/lib/auth/useAuth";
@@ -44,6 +45,7 @@ export default function ReviewsPage() {
   const [tab, setTab] = useState<ReviewStatus>("pending");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Review | null>(null);
+  const [adding, setAdding] = useState(false);
 
   // Each tab loads only its own newest reviews; nothing is counted.
   const refresh = useCallback(async () => {
@@ -90,12 +92,27 @@ export default function ReviewsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Reviews</h1>
-        <p className="text-sm text-muted-foreground">
-          Customer reviews from the IREWIN website. Only approved reviews are shown on the site.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Reviews</h1>
+          <p className="text-sm text-muted-foreground">
+            Customer reviews from the IREWIN website. Only approved reviews are shown on the site.
+          </p>
+        </div>
+        {isAdminOrAbove && (
+          <Button onClick={() => setAdding(true)}>
+            <Plus className="size-4" /> Add review
+          </Button>
+        )}
       </div>
+      {user && (
+        <AddReviewDialog
+          open={adding}
+          onOpenChange={setAdding}
+          staffUid={user.uid}
+          onSaved={() => (tab === "approved" ? refresh() : setTab("approved"))}
+        />
+      )}
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as ReviewStatus)}>
         <TabsList>
@@ -139,6 +156,7 @@ export default function ReviewsPage() {
                   <Stars rating={review.rating} />
                 </div>
                 <p className="flex-1 whitespace-pre-line text-sm leading-relaxed">{review.text}</p>
+                {review.source && <p className="text-xs text-muted-foreground">Added by staff · {review.source}</p>}
                 <div className="flex flex-wrap gap-2">
                   {review.status !== "approved" && (
                     <Button size="sm" disabled={busyId === review.id} onClick={() => changeStatus(review, "approved")}>
