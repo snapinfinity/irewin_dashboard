@@ -5,7 +5,7 @@
 // the seed script) are both legitimately server-side, so the guard added no
 // real protection — nothing else in the app imports this file.
 import { existsSync, readFileSync } from "node:fs";
-import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
+import { applicationDefault, cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth as getAdminAuth } from "firebase-admin/auth";
 import { getFirestore as getAdminFirestore } from "firebase-admin/firestore";
 
@@ -35,6 +35,11 @@ function createAdminApp(): App {
     return initializeApp({ projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "demo-project" });
   }
 
+  // On Google Cloud (App Hosting / Cloud Run) the runtime service account is
+  // used automatically; a key is only needed off-GCP and for local scripts.
+  if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON && !existsSync(/* turbopackIgnore: true */ process.env.FIREBASE_SERVICE_ACCOUNT_KEY_PATH ?? "./service-account.json")) {
+    return initializeApp({ credential: applicationDefault(), projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID });
+  }
   const serviceAccount = loadServiceAccount();
   return initializeApp({ credential: cert(serviceAccount) });
 }

@@ -1,0 +1,28 @@
+# Firebase App Hosting (Cloud Run). NEXT_PUBLIC_* are public web config, baked in at build.
+runConfig:
+  maxInstances: 2
+env:
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: "AIzaSyACjP8o7oFFWgi1pgOMQR_ytujui8-wV9E"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: "irewinjobs-b674b.firebaseapp.com"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: "irewinjobs-b674b"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: "irewinjobs-b674b.firebasestorage.app"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "96381037704"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:96381037704:web:63073e5310bda4bcc4033d"
+    availability: [BUILD, RUNTIME]
+  - variable: NEXT_PUBLIC_USE_FIREBASE_EMULATORS
+    value: "false"
+    availability: [BUILD, RUNTIME]
+  - variable: SUPER_ADMIN_EMAIL
+    value: "irewinjobs@gmail.com"
+    availability: [RUNTIME]
